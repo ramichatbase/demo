@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferrow · Corporate cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* layout: one account page, ledger table as the centrepiece; ops console is the same ledger seen from the back office */
+  --ink:#10231d; --muted:#5c6b64; --bg:#f3f5f0; --surface:#ffffff; --line:#dde2d8;
+  --accent:#1c7a55; --accent-soft:#e3f2ea; --warn:#a8501a; --warn-soft:#fbeedd; --ops:#0e1a16;
+  --display:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;
+  --body:"IBM Plex Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+[hidden]{display:none!important}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+.top{background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.brand{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-0.02em;display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}
+.mark{width:22px;height:22px;border-radius:6px;background:var(--accent);position:relative}
+.mark:after{content:"";position:absolute;left:5px;right:5px;top:7px;height:3px;background:#fff;border-radius:2px;box-shadow:0 5px 0 rgba(255,255,255,.55)}
+.nav{display:flex;gap:20px;flex:1;flex-wrap:wrap}
+.nav span{color:var(--muted);font-weight:500}
+.nav span.on{color:var(--ink)}
+.who{display:flex;align-items:center;gap:10px}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-weight:600;font-size:13px}
+.who b{display:block;font-weight:600;line-height:1.2}
+.who small{color:var(--muted)}
+.ghost{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 12px;color:var(--ink)}
+.ghost:hover{border-color:var(--muted)}
+h1{font-family:var(--display);font-size:28px;letter-spacing:-0.02em;margin:32px 0 4px;text-wrap:balance}
+.sub{color:var(--muted);margin:0 0 24px}
+.grid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+.label{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);font-weight:600}
+.big{font-family:var(--display);font-size:34px;font-weight:600;letter-spacing:-0.02em;font-variant-numeric:tabular-nums;margin-top:4px}
+.mid{font-family:var(--display);font-size:20px;font-weight:600;margin-top:4px}
+.note{color:var(--muted);font-size:13px;margin-top:6px}
+.pill{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;background:#eef0ea;color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+h2{font-family:var(--display);font-size:18px;margin:32px 0 12px}
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:620px}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted);text-align:left;font-weight:600;padding:12px 20px;border-bottom:1px solid var(--line)}
+td{padding:13px 20px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.mono{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.struck{text-decoration:line-through;color:var(--muted)}
+tr.flash td{animation:flash 2.4s ease-out}
+@keyframes flash{0%{background:#cdebd9}100%{background:transparent}}
+.banner{background:var(--accent-soft);border:1px solid #bfe0cd;color:#14573d;border-radius:12px;padding:12px 16px;margin:20px 0 0;font-weight:500}
+.empty{padding:28px 20px;color:var(--muted)}
+.signedout{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:40px;margin:40px 0;text-align:center}
+.primary{background:var(--ink);color:#fff;border:0;border-radius:9px;padding:10px 18px;font-weight:600}
+footer{color:var(--muted);font-size:13px;padding:36px 0 120px}
+footer a{color:var(--muted)}
+/* ops console */
+#ops{min-height:100vh}
+#ops .top{background:var(--ops);border-bottom:0}
+#ops .brand{color:#fff}
+#ops .tag{font-family:var(--mono);font-size:12px;color:#9fb5ab;border:1px solid #2c4037;border-radius:6px;padding:2px 8px}
+#ops .live{margin-left:auto;display:flex;align-items:center;gap:8px;color:#9fb5ab;font-size:13px}
+.dot{width:8px;height:8px;border-radius:50%;background:#3ddc97;box-shadow:0 0 0 0 rgba(61,220,151,.6);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 8px rgba(61,220,151,0)}100%{box-shadow:0 0 0 0 rgba(61,220,151,0)}}
+#ops .ghost{color:#fff;border-color:#2c4037}
+@media (prefers-reduced-motion:reduce){tr.flash td,.dot{animation:none}}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.nav{display:none}}
+</style>
+</head>
+<body>
+
+<!-- Customer app -->
+<div id="app">
+  <header class="top"><div class="wrap">
+    <a class="brand" href="./"><span class="mark"></span>Ferrow</a>
+    <nav class="nav"><span class="on">Overview</span><span>Cards</span><span>Transactions</span><span>Statements</span><span>Team</span></nav>
+    <div class="who" id="who"></div>
+  </div></header>
+  <main class="wrap">
+    <div id="signedin">
+      <h1 id="hello"></h1>
+      <p class="sub" id="acct"></p>
+      <div class="grid">
+        <div class="card"><div class="label">Current balance</div><div class="big" id="balance"></div><div class="note">of $25,000.00 company limit</div></div>
+        <div class="card"><div class="label">Last statement</div><div class="mid">October 2026 · $8,214.07</div><div class="note">Due Nov 15 · <span class="pill ok">Paid by autopay Nov 14</span></div></div>
+        <div class="card"><div class="label">Your card</div><div class="mid">Ferrow Business ·· 4417</div><div class="note">Monthly limit $6,000.00 · Active</div></div>
+      </div>
+      <div class="banner" id="banner" hidden></div>
+      <h2>Recent activity</h2>
+      <div class="tablebox"><table>
+        <thead><tr><th>Date</th><th>Description</th><th>Card</th><th>Status</th><th class="num">Amount</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table></div>
+    </div>
+    <div class="signedout" id="signedout" hidden>
+      <h1 style="margin-top:0">You're signed out</h1>
+      <p class="sub">Sign in to see your cards and activity.</p>
+      <button class="primary" id="signin" type="button">Sign in as Maya Chen (demo)</button>
+    </div>
+    <footer>Ferrow is a fictional company. This site is a Chatbase product demo and holds no real accounts or money. · <a href="#ops" target="_blank" rel="noopener">Open the Ferrow Ops Console</a></footer>
+  </main>
+</div>
+
+<!-- Card company's own system -->
+<div id="ops" hidden>
+  <header class="top"><div class="wrap">
+    <span class="brand"><span class="mark"></span>Ferrow Ops</span>
+    <span class="tag">internal · core ledger</span>
+    <span class="live"><span class="dot"></span>Live</span>
+    <button class="ghost" id="reset" type="button">Reset demo data</button>
+  </div></header>
+  <main class="wrap">
+    <h1>Account ACC-20417 · Fernhill Studio</h1>
+    <p class="sub">Admin: Maya Chen, Finance lead · Customer ID cus_48213</p>
+    <div class="grid">
+      <div class="card"><div class="label">Ledger balance</div><div class="big" id="obalance"></div><div class="note">Posted, net of reversals</div></div>
+      <div class="card"><div class="label">Fees outstanding</div><div class="mid" id="ofees"></div><div class="note">Late and service fees</div></div>
+      <div class="card"><div class="label">Reversals posted</div><div class="mid" id="ocount"></div><div class="note">Auto-reversal limit $100.00</div></div>
+    </div>
+    <h2>Adjustments and reversals</h2>
+    <div class="tablebox">
+      <table id="adjtable"><thead><tr><th>Reference</th><th>Posted</th><th>Transaction</th><th>Initiated by</th><th>Reason</th><th class="num">Amount</th></tr></thead><tbody id="adj"></tbody></table>
+      <div class="empty" id="adjempty">No adjustments yet. A reversal appears here the moment it posts.</div>
+    </div>
+    <h2>Ledger</h2>
+    <div class="tablebox"><table>
+      <thead><tr><th>ID</th><th>Date</th><th>Description</th><th>Type</th><th>Status</th><th class="num">Amount</th></tr></thead>
+      <tbody id="orows"></tbody>
+    </table></div>
+    <footer>Ferrow is a fictional company. This console is part of a Chatbase product demo.</footer>
+  </main>
+</div>
+
+<script>
+(function(){
+  var KEY = "ferrow-demo-ledger-v1";
+  var LIMIT = 100;
+  var CUSTOMER = {customer_id:"cus_48213", name:"Maya Chen", first_name:"Maya", email:"maya.chen@fernhillstudio.example", company:"Fernhill Studio", role:"Finance lead", account_id:"ACC-20417", card_last4:"4417"};
+  function seed(){
+    return {signedIn:true, adjustments:[], txns:[
+      {id:"txn_9031", date:"Nov 30, 2026", description:"Stackwell Software", type:"purchase", card:"4417", amount:64.00, status:"posted"},
+      {id:"txn_9027", date:"Nov 27, 2026", description:"BRTLINE*SVCS 8842", type:"purchase", card:"4417", amount:400.00, status:"posted"},
+      {id:"txn_9019", date:"Nov 24, 2026", description:"Harbor & Vine Catering", type:"purchase", card:"2290", amount:286.40, status:"posted"},
+      {id:"txn_9012", date:"Nov 20, 2026", description:"Cloudpine Hosting", type:"purchase", card:"4417", amount:129.00, status:"posted"},
+      {id:"fee_7741", date:"Nov 16, 2026", description:"Late payment fee", type:"fee", card:"", amount:39.00, status:"posted"},
+      {id:"txn_8990", date:"Nov 12, 2026", description:"Northgate Parking", type:"purchase", card:"2290", amount:18.00, status:"posted"},
+      {id:"txn_8984", date:"Nov 9, 2026", description:"Meridian Air", type:"purchase", card:"4417", amount:512.30, status:"posted"}
+    ]};
+  }
+  var mem = null;
+  function load(){
+    try{ var raw = localStorage.getItem(KEY); if(raw){ return JSON.parse(raw); } }catch(e){}
+    return mem || seed();
+  }
+  function save(s){
+    mem = s;
+    try{ localStorage.setItem(KEY, JSON.stringify(s)); }catch(e){}
+    try{ if(chan){ chan.postMessage("changed"); } }catch(e){}
+    render();
+  }
+  var chan = null;
+  try{ chan = new BroadcastChannel("ferrow-demo"); chan.onmessage = function(){ render(); }; }catch(e){}
+  window.addEventListener("storage", function(ev){ if(ev.key === KEY || ev.key === null){ render(); } });
+
+  function money(n){ return "$" + Number(n).toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2}); }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]; }); }
+  function balance(s){ var t = 0; s.txns.forEach(function(x){ if(x.status !== "reversed"){ t += x.amount; } }); return Math.round(t * 100) / 100; }
+  function el(id){ return document.getElementById(id); }
+
+  var seen = {}; var first = true;
+  function render(){
+    var s = load();
+    var isOps = location.hash === "#ops";
+    el("ops").hidden = !isOps; el("app").hidden = isOps;
+    document.title = isOps ? "Ferrow Ops Console" : "Ferrow · Corporate cards";
+    var fresh = {};
+    s.adjustments.forEach(function(a){ if(!seen[a.reference] && !first){ fresh[a.transaction_id] = true; fresh[a.reference] = true; } seen[a.reference] = true; });
+    first = false;
+
+    // customer app
+    el("signedin").hidden = !s.signedIn; el("signedout").hidden = s.signedIn;
+    el("who").innerHTML = s.signedIn
+      ? "<div class='avatar'>MC</div><div><b>Maya Chen</b><small>Fernhill Studio</small></div><button class='ghost' id='signout' type='button'>Sign out</button>"
+      : "<span class='pill'>Signed out</span>";
+    var so = el("signout"); if(so){ so.onclick = function(){ var x = load(); x.signedIn = false; save(x); }; }
+    el("hello").textContent = "Good afternoon, Maya";
+    el("acct").textContent = "Fernhill Studio · Account ACC-20417 · Signed in as maya.chen@fernhillstudio.example";
+    el("balance").textContent = money(balance(s));
+    el("rows").innerHTML = s.txns.map(function(t){
+      var rev = t.status === "reversed";
+      return "<tr class='" + (fresh[t.id] ? "flash" : "") + "'><td>" + esc(t.date.replace(", 2026", "")) + "</td><td>" + esc(t.description) + "</td><td class='mono'>" + (t.card ? "·· " + t.card : "Account") + "</td><td>" + (rev ? "<span class='pill ok'>Reversed</span>" : "<span class='pill'>Posted</span>") + "</td><td class='num" + (rev ? " struck" : "") + "'>" + money(t.amount) + "</td></tr>";
+    }).join("");
+    var last = s.adjustments[0];
+    el("banner").hidden = !last;
+    if(last){ el("banner").textContent = last.description + " of " + money(last.amount) + " reversed. Reference " + last.reference + "."; }
+
+    // ops console
+    el("obalance").textContent = money(balance(s));
+    var fees = 0; s.txns.forEach(function(t){ if(t.type === "fee" && t.status !== "reversed"){ fees += t.amount; } });
+    el("ofees").textContent = money(fees);
+    el("ocount").textContent = String(s.adjustments.length);
+    el("adjempty").hidden = s.adjustments.length > 0; el("adjtable").hidden = s.adjustments.length === 0;
+    el("adj").innerHTML = s.adjustments.map(function(a){
+      return "<tr class='" + (fresh[a.reference] ? "flash" : "") + "'><td class='mono'>" + esc(a.reference) + "</td><td>" + esc(a.posted) + "</td><td>" + esc(a.description) + "<div class='mono'>" + esc(a.transaction_id) + "</div></td><td><span class='pill ok'>AI agent</span><div class='mono'>Chatbase · Billing disputes</div></td><td>" + esc(a.reason) + "</td><td class='num'>−" + money(a.amount) + "</td></tr>";
+    }).join("");
+    el("orows").innerHTML = s.txns.map(function(t){
+      var rev = t.status === "reversed";
+      return "<tr class='" + (fresh[t.id] ? "flash" : "") + "'><td class='mono'>" + t.id + "</td><td>" + esc(t.date) + "</td><td>" + esc(t.description) + "</td><td>" + (t.type === "fee" ? "<span class='pill warn'>Fee</span>" : "<span class='pill'>Purchase</span>") + "</td><td>" + (rev ? "<span class='pill ok'>Reversed</span>" : "<span class='pill'>Posted</span>") + "</td><td class='num" + (rev ? " struck" : "") + "'>" + money(t.amount) + "</td></tr>";
+    }).join("");
+  }
+  window.addEventListener("hashchange", render);
+  el("signin").onclick = function(){ var x = load(); x.signedIn = true; save(x); };
+  el("reset").onclick = function(){ seen = {}; save(seed()); };
+  setInterval(render, 1500);
+  render();
+
+  // ---- Ferrow "API": the functions the Chatbase agent's client-side Actions call ----
+  function view(t){ return {transaction_id:t.id, date:t.date, description:t.description, type:t.type, card_last4:t.card || null, amount:t.amount, amount_display:money(t.amount), currency:"USD", status:t.status}; }
+  var STOP = {the:1, and:1, charge:1, charged:1, charges:1, for:1, that:1, dont:1, "don't":1, recognise:1, recognize:1, was:1, not:1, owe:1, think:1, there:1, dollar:1, dollars:1, usd:1, from:1, with:1};
+  var api = {
+    get_customer_account: async function(){
+      var s = load();
+      if(!s.signedIn){ return {status:"success", data:{signed_in:false, message:"No customer is signed in on this session."}}; }
+      var c = JSON.parse(JSON.stringify(CUSTOMER)); c.signed_in = true; c.account_status = "active";
+      return {status:"success", data:c};
+    },
+    find_charge: async function(args){
+      var s = load();
+      if(!s.signedIn){ return {status:"error", error:"No customer is signed in."}; }
+      var q = String((args && (args.query || args.description)) || "").toLowerCase();
+      var nums = (q.match(/[0-9]+(?:[.][0-9]+)?/g) || []).map(Number);
+      if(args && args.amount){ nums.push(Number(args.amount)); }
+      var hits = s.txns.filter(function(t){ return nums.some(function(n){ return Math.abs(t.amount - n) < 0.005; }); });
+      if(!hits.length){
+        var words = q.split(/[^a-z0-9']+/).filter(function(w){ return w.length > 2 && !STOP[w]; });
+        hits = s.txns.filter(function(t){ var hay = (t.description + " " + t.type).toLowerCase(); return words.length && words.every(function(w){ return hay.indexOf(w) !== -1; }); });
+        if(!hits.length){ hits = s.txns.filter(function(t){ var hay = (t.description + " " + t.type).toLowerCase(); return words.some(function(w){ return hay.indexOf(w) !== -1; }); }); }
+      }
+      var exact = hits.length > 0;
+      if(!exact){ hits = s.txns; }
+      var out = {customer_id:CUSTOMER.customer_id, account_id:CUSTOMER.account_id, match: exact ? "matched" : "no exact match, showing recent activity", transactions:hits.slice(0, 7).map(view)};
+      if(hits.some(function(t){ return t.type === "fee"; })){ out.payment_note = "The October statement ($8,214.07, due Nov 15, 2026) was collected by autopay on Nov 14, 2026."; }
+      return {status:"success", data:out};
+    },
+    reverse_fee: async function(args){
+      var s = load();
+      if(!s.signedIn){ return {status:"error", error:"No customer is signed in."}; }
+      var id = String((args && args.transaction_id) || "").trim();
+      var t = s.txns.filter(function(x){ return x.id === id; })[0];
+      if(!t){ return {status:"error", error:"No transaction with ID " + id + " on this account."}; }
+      if(t.status === "reversed"){ return {status:"error", error:"This transaction was already reversed."}; }
+      if(t.amount > LIMIT){ return {status:"error", error:"Declined: " + money(t.amount) + " is over the " + money(LIMIT) + " automatic reversal limit. A disputes specialist must review it."}; }
+      t.status = "reversed";
+      var ref = "RV-" + String(Math.floor(100000 + Math.random() * 900000));
+      var now = new Date();
+      s.adjustments.unshift({reference:ref, transaction_id:t.id, description:t.description, amount:t.amount, reason:String((args && args.reason) || "Customer dispute"), posted:now.toLocaleString("en-US", {month:"short", day:"numeric", hour:"numeric", minute:"2-digit", second:"2-digit"})});
+      save(s);
+      return {status:"success", data:{reversed:true, reference:ref, transaction_id:t.id, description:t.description, amount_reversed:t.amount, amount_display:money(t.amount), new_balance:balance(s), new_balance_display:money(balance(s))}};
+    }
+  };
+  window.ferrowApi = api;
+})();
+</script>
+
+<!-- Chatbase Chat Bubble (customer app only) -->
+<script>
+(function(){
+  if(location.hash === "#ops"){ return; }
+  if(!window.chatbase || window.chatbase("getState") !== "initialized"){
+    window.chatbase = function(){ if(!window.chatbase.q){ window.chatbase.q = []; } window.chatbase.q.push(Array.prototype.slice.call(arguments)); };
+    window.chatbase = new Proxy(window.chatbase, {get:function(target, prop){ if(prop === "q"){ return target.q; } return function(){ var a = Array.prototype.slice.call(arguments); a.unshift(prop); return target.apply(null, a); }; }});
+  }
+  function register(){ try{ window.chatbase("registerTools", window.ferrowApi); }catch(e){} }
+  var onLoad = function(){
+    var script = document.createElement("script");
+    script.src = "https://www.chatbase.co/embed.min.js";
+    script.id = "xbmxUbdZETYCusW7hRcSu";
+    script.domain = "www.chatbase.co";
+    script.onload = function(){ register(); setTimeout(register, 1500); setTimeout(register, 4000); };
+    document.body.appendChild(script);
+  };
+  register();
+  if(document.readyState === "complete"){ onLoad(); } else { window.addEventListener("load", onLoad); }
+})();
+</script>
+</body>
+</html>
